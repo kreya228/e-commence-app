@@ -1,0 +1,235 @@
+[
+  {
+    "name": "Studio Wireless Noise-Cancelling Headphones",
+    "description": "Over-ear wireless headphones with adaptive active noise cancellation, 40-hour battery life, and memory-foam ear cushions for all-day comfort.",
+    "price": 6999,
+    "discountPrice": 5499,
+    "stock": 24,
+    "category": "Electronics",
+    "subCategory": "Audio",
+    "brand": "SoundCraft",
+    "featured": true,
+    "images": [
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Color", "value": "Matte Black", "sku": "SC-WH-BLK", "stock": 14 },
+      { "name": "Color", "value": "Silver", "sku": "SC-WH-SLV", "stock": 10 }
+    ],
+    "rating": 4.8,
+    "numReviews": 128,
+    "isActive": true
+  },
+  {
+    "name": "Minimalist Chrono Leather Watch",
+    "description": "Precision quartz wristwatch featuring a brushed stainless-steel case, sapphire-coated crystal, and genuine Italian calfskin strap.",
+    "price": 5499,
+    "discountPrice": 4299,
+    "stock": 18,
+    "category": "Accessories",
+    "subCategory": "Watches",
+    "brand": "VerveTime",
+    "featured": true,
+    "images": [
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Strap", "value": "Espresso Brown", "sku": "VT-CH-BRN", "stock": 10 },
+      { "name": "Strap", "value": "Midnight Black", "sku": "VT-CH-BLK", "stock": 8 }
+    ],
+    "rating": 4.7,
+    "numReviews": 86,
+    "isActive": true
+  },
+  {
+    "name": "Nordic Ceramic Pour-Over Kettle",
+    "description": "Gooseneck electric kettle with precision temperature hold, matte powder-coated finish, and ergonomic walnut handle.",
+    "price": 3899,
+    "stock": 30,
+    "category": "Home & Living",
+    "subCategory": "Kitchen",
+    "brand": "KintoHome",
+    "featured": true,
+    "images": [
+      "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Capacity", "value": "900 ml", "sku": "KH-KT-900", "stock": 30 }
+    ],
+    "rating": 4.9,
+    "numReviews": 64,
+    "isActive": true
+  },
+  {
+    "name": "Everyday Canvas Commuter Backpack",
+    "description": "Water-resistant waxed canvas backpack with a padded 16-inch laptop sleeve, hidden passport pocket, and breathable mesh back panel.",
+    "price": 3299,
+    "discountPrice": 2699,
+    "stock": 35,
+    "category": "Fashion",
+    "subCategory": "Bags",
+    "brand": "UrbanTrail",
+    "featured": true,
+    "images": [
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Color", "value": "Olive", "sku": "UT-BP-OLV", "stock": 20 },
+      { "name": "Color", "value": "Charcoal", "sku": "UT-BP-CHR", "stock": 15 }
+    ],
+    "rating": 4.6,
+    "numReviews": 92,
+    "isActive": true
+  },
+  {
+    "name": "Smart Fitness & Sleep Tracker Band",
+    "description": "Lightweight AMOLED fitness band with continuous heart-rate monitoring, SpO2 tracking, 14-day battery life, and 5ATM water resistance.",
+    "price": 2999,
+    "discountPrice": 2299,
+    "stock": 42,
+    "category": "Electronics",
+    "subCategory": "Wearables",
+    "brand": "PulseFit",
+    "images": [
+      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Size", "value": "Standard", "sku": "PF-BD-STD", "stock": 42 }
+    ],
+    "rating": 4.5,
+    "numReviews": 110,
+    "isActive": true
+  },
+  {
+    "name": "Polarized Classic Wayfarer Sunglasses",
+    "description": "Hand-finished acetate frames with UV400 polarized lenses that reduce glare and enhance clarity for driving and outdoor wear.",
+    "price": 1999,
+    "stock": 28,
+    "category": "Accessories",
+    "subCategory": "Eyewear",
+    "brand": "Solis",
+    "images": [
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Frame", "value": "Tortoise", "sku": "SL-WF-TRT", "stock": 14 },
+      { "name": "Frame", "value": "Jet Black", "sku": "SL-WF-BLK", "stock": 14 }
+    ],
+    "rating": 4.4,
+    "numReviews": 53,
+    "isActive": true
+  },
+  {
+    "name": "Linen Blend Relaxed Overshirt",
+    "description": "Breathable European linen-cotton overshirt tailored for effortless layering across warm days and cool evenings.",
+    "price": 2499,
+    "discountPrice": 1999,
+    "stock": 22,
+    "category": "Fashion",
+    "subCategory": "Apparel",
+    "brand": "Loom & Co",
+    "images": [
+      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Size", "value": "M", "sku": "LC-OS-M", "stock": 10 },
+      { "name": "Size", "value": "L", "sku": "LC-OS-L", "stock": 12 }
+    ],
+    "rating": 4.6,
+    "numReviews": 41,
+    "isActive": true
+  },
+  {
+    "name": "Warm Ambient Desk Lamp",
+    "description": "Dimmable LED architectural desk lamp with solid aluminum arm, touch dimmer, and warm 2700K-4000K color temperature control.",
+    "price": 3499,
+    "stock": 16,
+    "category": "Home & Living",
+    "subCategory": "Lighting",
+    "brand": "LumenStudio",
+    "images": [
+      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Finish", "value": "Brushed Brass", "sku": "LS-DL-BRS", "stock": 16 }
+    ],
+    "rating": 4.8,
+    "numReviews": 37,
+    "isActive": true
+  },
+  {
+    "name": "Mechanical Compact Wireless Keyboard",
+    "description": "75% hot-swappable mechanical keyboard with tactile switches, PBT keycaps, and multi-device Bluetooth 5.1 connectivity.",
+    "price": 5999,
+    "discountPrice": 4999,
+    "stock": 19,
+    "category": "Electronics",
+    "subCategory": "Peripherals",
+    "brand": "KeyCraft",
+    "images": [
+      "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Switch", "value": "Tactile Brown", "sku": "KC-75-BRN", "stock": 19 }
+    ],
+    "rating": 4.9,
+    "numReviews": 74,
+    "isActive": true
+  },
+  {
+    "name": "Artisan Stoneware Mug Set (Set of 2)",
+    "description": "Hand-glazed speckled stoneware mugs with heat-retaining thick walls, dishwasher and microwave safe.",
+    "price": 1299,
+    "stock": 40,
+    "category": "Home & Living",
+    "subCategory": "Dining",
+    "brand": "KintoHome",
+    "images": [
+      "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Glaze", "value": "Sandstone", "sku": "KH-MG-SND", "stock": 40 }
+    ],
+    "rating": 4.7,
+    "numReviews": 58,
+    "isActive": true
+  },
+  {
+    "name": "Full-Grain Leather Bifold Wallet",
+    "description": "Slim RFID-blocking bifold wallet crafted from vegetable-tanned full-grain leather with 6 card slots and full-length bill compartment.",
+    "price": 1799,
+    "discountPrice": 1449,
+    "stock": 32,
+    "category": "Accessories",
+    "subCategory": "Wallets",
+    "brand": "VerveTime",
+    "images": [
+      "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Color", "value": "Cognac", "sku": "VT-WL-COG", "stock": 32 }
+    ],
+    "rating": 4.5,
+    "numReviews": 49,
+    "isActive": true
+  },
+  {
+    "name": "Lightweight Knit Running Sneakers",
+    "description": "Breathable engineered-knit sneakers with responsive EVA midsole cushioning and high-traction rubber outsole.",
+    "price": 4499,
+    "stock": 25,
+    "category": "Fashion",
+    "subCategory": "Footwear",
+    "brand": "UrbanTrail",
+    "images": [
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+    ],
+    "variants": [
+      { "name": "Size", "value": "UK 8", "sku": "UT-SN-8", "stock": 12 },
+      { "name": "Size", "value": "UK 9", "sku": "UT-SN-9", "stock": 13 }
+    ],
+    "rating": 4.7,
+    "numReviews": 67,
+    "isActive": true
+  }
+]

@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import CategoryCard from "@/components/store/CategoryCard";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -22,16 +20,8 @@ export default function CategorySection({
       <Container>
         <SectionHeading
           eyebrow="Find your corner"
-          title="Shop by Category"
+          title="A good place to start."
           description="Browse categories from our current product collection."
-          action={
-            <Link
-              href="/products"
-              className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand transition hover:gap-3"
-            >
-              View all <ArrowRight aria-hidden="true" size={16} />
-            </Link>
-          }
         />
         {categories.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">

@@ -8,7 +8,6 @@ import {
   Package,
   ShoppingCart,
   Users,
-  MessageSquare,
   CircleDollarSign,
   Store,
   LogOut,
@@ -20,7 +19,6 @@ const links = [
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/admin/revenue", label: "Revenue", icon: CircleDollarSign },
 ];
 

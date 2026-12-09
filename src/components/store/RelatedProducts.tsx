@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import ProductGrid from "@/components/store/ProductGrid";
+import ProductCard from "@/components/store/ProductCard";
 import Container from "@/components/ui/Container";
-import { formatPrice } from "@/lib/pricing";
 import type { ProductDetailsData } from "@/lib/product-details";
 
 interface RelatedProductsProps {
   products: ProductDetailsData["relatedProducts"];
+}
+
+function formatPrice(price: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(price);
 }
 
 export default function RelatedProducts({ products }: RelatedProductsProps) {
@@ -15,9 +21,9 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
   }
 
   return (
-    <section className="mt-16 border-t border-ink/10 bg-white py-14">
+    <section className="mt-16 border-t border-ink/10 py-12">
       <Container>
-        <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand/60">
               More to explore
@@ -28,31 +34,30 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
           </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
+            className="text-sm font-semibold text-brand underline decoration-brand/30 underline-offset-4"
           >
-            View all <ArrowRight size={15} />
+            View all
           </Link>
         </div>
-
-        <ProductGrid
-          columns={4}
-          products={products.map((product) => ({
-            id: product.id,
-            name: product.name,
-            brand: product.brand,
-            category: product.category,
-            image: product.images[0],
-            images: product.images,
-            imageAlt: product.name,
-            price: formatPrice(product.price),
-            priceValue: product.price,
-            discountPriceValue: product.discountPrice,
-            stock: product.stock,
-            rating: product.rating.toFixed(1),
-            reviewCount: product.numReviews,
-            href: `/products/${product.id}`,
-          }))}
-        />
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              id={product.id}
+              name={product.name}
+              brand={product.brand}
+              category={product.category}
+              image={product.images[0]}
+              imageAlt={product.name}
+              price={formatPrice(product.price)}
+              priceValue={product.price}
+              stock={product.stock}
+              rating={product.rating.toFixed(1)}
+              reviewCount={product.numReviews}
+              href={`/products/${product.id}`}
+            />
+          ))}
+        </div>
       </Container>
     </section>
   );

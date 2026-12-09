@@ -17,7 +17,6 @@ export interface ProductDetailsData {
   name: string;
   description: string;
   price: number;
-  discountPrice?: number;
   stock: number;
   category: string;
   subCategory?: string;
@@ -32,7 +31,6 @@ export interface ProductDetailsData {
     category: string;
     brand: string;
     price: number;
-    discountPrice?: number;
     stock: number;
     images: string[];
     rating: number;
@@ -53,7 +51,6 @@ function toRelatedProduct(product: LeanProduct) {
     category: product.category,
     brand: product.brand ?? "",
     price: product.price,
-    discountPrice: product.discountPrice,
     stock: product.stock,
     images: product.images ?? [],
     rating: product.rating ?? 0,
@@ -117,15 +114,14 @@ export async function getProductDetails(
     name: product.name,
     description: product.description,
     price: product.price,
-    discountPrice: product.discountPrice,
     stock: product.stock,
     category: product.category,
     subCategory: product.subCategory,
     brand: product.brand,
     images: product.images ?? [],
     variants: product.variants ?? [],
-    rating: summary?.averageRating ?? product.rating ?? 0,
-    numReviews: summary?.totalReviews ?? product.numReviews ?? 0,
+    rating: summary?.averageRating ?? 0,
+    numReviews: summary?.totalReviews ?? 0,
     relatedProducts: relatedProducts.map(toRelatedProduct),
     reviews: reviews.map((review) => ({
       id: review._id.toString(),

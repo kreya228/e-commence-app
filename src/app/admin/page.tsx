@@ -23,10 +23,6 @@ import StatCard from "@/components/admin/StatCard";
 import RevenueChart, { type RevenuePoint } from "@/components/admin/RevenueChart";
 import RecentOrders, { type RecentOrderRow } from "@/components/admin/RecentOrders";
 import TopSellingProducts, { type TopProductRow } from "@/components/admin/TopSellingProducts";
-import {
-  PAYMENT_STATUS_LABELS,
-  resolvePaymentStatus,
-} from "@/lib/orders/workflow";
 
 type AdminPageProps = {
   searchParams: Promise<{ range?: string }>;
@@ -77,7 +73,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       monthlyRevenue,
       dailyOrders,
       topProducts,
-      pendingReturnRequests,
     ] = await Promise.all([
       RevenueEntry.aggregate<{ total: number }>([
         { $match: dateMatch },
@@ -106,7 +101,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         .sort({ createdAt: -1 })
         .limit(8)
         .populate("user", "name")
-        .select("orderNumber user shippingAddress total paymentMethod paymentStatus status createdAt")
+        .select("orderNumber user shippingAddress total paymentMethod status createdAt")
         .lean(),
       RevenueEntry.aggregate<{ _id: string; revenue: number }>([
         { $match: dateMatch },
@@ -182,7 +177,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         },
         { $project: { name: 1, units: 1, sales: 1, image: 1 } },
       ]),
-      Order.countDocuments({ "returnRequest.status": "PENDING" }),
     ]);
 
     const statusMap = Object.fromEntries(statusCounts.map((row) => [row._id, row.count]));
@@ -206,12 +200,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         typeof order.user === "object" && order.user !== null && "name" in order.user
           ? (order.user as { name?: string }).name
           : undefined;
-      const paymentStatus = PAYMENT_STATUS_LABELS[
-        resolvePaymentStatus({
-          paymentStatus: order.paymentStatus,
-          status: order.status,
-        })
-      ] as "Collected" | "Pending" | "Refunded";
+      const paymentStatus =
+        order.status === "DELIVERED"
+          ? "Collected"
+          : order.status === "REFUNDED" || order.status === "CANCELLED"
+            ? "Refunded"
+            : "Pending";
       return {
         id: order._id!.toString(),
         orderNumber: order.orderNumber,
@@ -310,12 +304,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               {[
                 ["Total", orderCount, ShoppingBag],
                 ["Pending", statusMap.PENDING ?? 0, Clock3],
-                ["Confirmed", statusMap.CONFIRMED ?? 0, CheckCircle2],
+                ["Confirmed", 0, CheckCircle2],
                 ["Processing", statusMap.PROCESSING ?? 0, Cog],
                 ["Shipped", statusMap.SHIPPED ?? 0, Truck],
                 ["Delivered", statusMap.DELIVERED ?? 0, CheckCircle2],
                 ["Cancelled", statusMap.CANCELLED ?? 0, Ban],
-                ["Return requests", pendingReturnRequests, RotateCcw],
+                ["Return requests", 0, RotateCcw],
               ].map(([label, value, Icon]) => {
                 const StatusIcon = Icon as typeof ShoppingBag;
                 return (

@@ -5,33 +5,31 @@ import {
 } from "@/lib/mongodb";
 import Product, { type IProduct } from "@/models/Product";
 
-import {
-  buildProductListingHref,
-  type ProductListingFilters,
-  type ProductSort,
-  type ProductViewMode,
-} from "@/lib/product-listing-shared";
-
-export {
-  buildProductListingHref,
-  type ProductListingFilters,
-  type ProductSort,
-  type ProductViewMode,
-};
-
 export const PRODUCTS_PER_PAGE = 12;
+
+export type ProductSort =
+  | "featured"
+  | "price-asc"
+  | "price-desc"
+  | "newest"
+  | "rating";
 
 export interface ProductListingParams {
   search?: string | string[];
   category?: string | string[];
-  brand?: string | string[];
   minPrice?: string | string[];
   maxPrice?: string | string[];
-  minRating?: string | string[];
-  onSale?: string | string[];
   sort?: string | string[];
-  view?: string | string[];
   page?: string | string[];
+}
+
+export interface ProductListingFilters {
+  search: string;
+  categories: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  sort: ProductSort;
+  page: number;
 }
 
 export interface ListedProduct {
@@ -39,7 +37,6 @@ export interface ListedProduct {
   name: string;
   description: string;
   price: number;
-  discountPrice?: number;
   stock: number;
   category: string;
   brand: string;
@@ -53,7 +50,6 @@ export interface ProductListingResult {
   status: "ready" | "unconfigured" | "error";
   products: ListedProduct[];
   categories: string[];
-  brands: string[];
   filters: ProductListingFilters;
   errors: string[];
   currentPage: number;
@@ -66,21 +62,23 @@ type LeanProduct = IProduct & {
   createdAt?: Date;
 };
 
+interface ProductQuery {
+  isActive: boolean;
+  $or?: Array<{
+    name?: RegExp;
+    brand?: RegExp;
+    category?: RegExp;
+    description?: RegExp;
+  }>;
+  category?: { $in: string[] };
+  price?: { $gte?: number; $lte?: number };
+}
+
 const productFields =
-  "_id name description price discountPrice stock category brand images rating numReviews createdAt";
+  "_id name description price stock category brand images rating numReviews createdAt";
 
 function firstValue(value?: string | string[]): string | undefined {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function parseListParam(value?: string | string[]): string[] {
-  return [
-    ...new Set(
-      (Array.isArray(value) ? value : value ? [value] : [])
-        .map((entry) => entry.trim())
-        .filter((entry) => entry.length > 0 && entry.length <= 80),
-    ),
-  ].slice(0, 12);
 }
 
 function parsePrice(
@@ -111,8 +109,18 @@ export function parseProductListingFilters(
     errors.push("Search must be 100 characters or fewer.");
   }
 
-  const categories = parseListParam(params.category);
-  const brands = parseListParam(params.brand);
+  const categories = [
+    ...new Set(
+      (Array.isArray(params.category)
+        ? params.category
+        : params.category
+          ? [params.category]
+          : []
+      )
+        .map((category) => category.trim())
+        .filter((category) => category.length > 0 && category.length <= 80),
+    ),
+  ].slice(0, 10);
 
   const minPrice = parsePrice(
     firstValue(params.minPrice),
@@ -128,34 +136,17 @@ export function parseProductListingFilters(
     errors.push("Minimum price cannot be greater than maximum price.");
   }
 
-  const rawMinRating = firstValue(params.minRating);
-  let minRating: number | undefined;
-  if (rawMinRating !== undefined && rawMinRating.trim() !== "") {
-    const parsedRating = Number(rawMinRating);
-    if (Number.isFinite(parsedRating) && parsedRating >= 1 && parsedRating <= 5) {
-      minRating = parsedRating;
-    } else {
-      errors.push("Minimum rating must be between 1 and 5.");
-    }
-  }
-
-  const onSale = firstValue(params.onSale) === "true";
-
   const allowedSorts: ProductSort[] = [
     "featured",
     "price-asc",
     "price-desc",
     "newest",
     "rating",
-    "discount",
   ];
   const rawSort = firstValue(params.sort);
   const sort = allowedSorts.includes(rawSort as ProductSort)
     ? (rawSort as ProductSort)
     : "featured";
-
-  const rawView = firstValue(params.view);
-  const view: ProductViewMode = rawView === "list" ? "list" : "grid";
 
   const rawPage = firstValue(params.page);
   const parsedPage = rawPage === undefined ? 1 : Number(rawPage);
@@ -169,13 +160,9 @@ export function parseProductListingFilters(
     filters: {
       search,
       categories,
-      brands,
       minPrice,
       maxPrice,
-      minRating,
-      onSale,
       sort,
-      view,
       page,
     },
     errors,
@@ -192,7 +179,6 @@ function toListedProduct(product: LeanProduct): ListedProduct {
     name: product.name,
     description: product.description,
     price: product.price,
-    discountPrice: product.discountPrice,
     stock: product.stock,
     category: product.category,
     brand: product.brand ?? "",
@@ -215,11 +201,8 @@ function sortForProducts(sort: ProductSort): Record<string, 1 | -1> {
       return { createdAt: -1 as const, _id: -1 as const };
     case "rating":
       return { rating: -1 as const, numReviews: -1 as const, _id: -1 as const };
-    case "discount":
-      return { discountPrice: 1 as const, createdAt: -1 as const, _id: -1 as const };
     default:
       return {
-        featured: -1 as const,
         rating: -1 as const,
         numReviews: -1 as const,
         createdAt: -1 as const,
@@ -237,7 +220,6 @@ function unavailableResult(
     status,
     products: [],
     categories: [],
-    brands: [],
     filters,
     errors,
     currentPage: 1,
@@ -254,84 +236,39 @@ export async function getProductListing(
   try {
     await connectToDatabase();
 
-    const [categories, brands] = await Promise.all([
-      Product.distinct("category", { isActive: true }),
-      Product.distinct("brand", {
-        isActive: true,
-        brand: { $type: "string", $ne: "" },
-      }),
-    ]);
-
+    const categories = await Product.distinct("category", { isActive: true });
     const availableCategories = categories
       .filter((category): category is string => typeof category === "string")
-      .sort((left, right) => left.localeCompare(right));
-    const availableBrands = brands
-      .filter((brand): brand is string => typeof brand === "string" && brand.trim() !== "")
       .sort((left, right) => left.localeCompare(right));
 
     if (errors.length > 0) {
       return {
         ...unavailableResult("ready", filters, errors),
         categories: availableCategories,
-        brands: availableBrands,
       };
     }
 
-    const query: Record<string, unknown> = { isActive: true };
-    const andConditions: Record<string, unknown>[] = [];
-
+    const query: ProductQuery = { isActive: true };
     if (filters.search) {
       const partialMatch = new RegExp(escapeRegExp(filters.search), "i");
-      andConditions.push({
-        $or: [
-          { name: partialMatch },
-          { brand: partialMatch },
-          { category: partialMatch },
-          { description: partialMatch },
-        ],
-      });
+      query.$or = [
+        { name: partialMatch },
+        { brand: partialMatch },
+        { category: partialMatch },
+        { description: partialMatch },
+      ];
     }
     if (filters.categories.length > 0) {
-      andConditions.push({ category: { $in: filters.categories } });
-    }
-    if (filters.brands.length > 0) {
-      andConditions.push({ brand: { $in: filters.brands } });
+      query.category = { $in: filters.categories };
     }
     if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      const priceRange: { $gte?: number; $lte?: number } = {};
+      query.price = {};
       if (filters.minPrice !== undefined) {
-        priceRange.$gte = filters.minPrice;
+        query.price.$gte = filters.minPrice;
       }
       if (filters.maxPrice !== undefined) {
-        priceRange.$lte = filters.maxPrice;
+        query.price.$lte = filters.maxPrice;
       }
-      andConditions.push({
-        $or: [
-          { discountPrice: priceRange },
-          {
-            $or: [
-              { discountPrice: { $exists: false } },
-              { discountPrice: null },
-            ],
-            price: priceRange,
-          },
-        ],
-      });
-    }
-    if (filters.minRating !== undefined) {
-      andConditions.push({ rating: { $gte: filters.minRating } });
-    }
-    if (filters.onSale) {
-      andConditions.push({
-        discountPrice: { $exists: true, $ne: null },
-        $expr: { $lt: ["$discountPrice", "$price"] },
-      });
-    }
-
-    if (andConditions.length === 1) {
-      Object.assign(query, andConditions[0]);
-    } else if (andConditions.length > 1) {
-      query.$and = andConditions;
     }
 
     const totalProducts = await Product.countDocuments(query);
@@ -352,7 +289,6 @@ export async function getProductListing(
       status: "ready",
       products: products.map(toListedProduct),
       categories: availableCategories,
-      brands: availableBrands,
       filters: { ...filters, page: currentPage },
       errors,
       currentPage,
@@ -368,4 +304,25 @@ export async function getProductListing(
     });
     return unavailableResult("error", filters, errors);
   }
+}
+
+export function buildProductListingHref(
+  filters: ProductListingFilters,
+  page: number,
+) {
+  const query = new URLSearchParams();
+  if (filters.search) query.set("search", filters.search);
+  for (const category of filters.categories) {
+    query.append("category", category);
+  }
+  if (filters.minPrice !== undefined) {
+    query.set("minPrice", String(filters.minPrice));
+  }
+  if (filters.maxPrice !== undefined) {
+    query.set("maxPrice", String(filters.maxPrice));
+  }
+  if (filters.sort !== "featured") query.set("sort", filters.sort);
+  query.set("page", String(page));
+
+  return `/products?${query.toString()}`;
 }

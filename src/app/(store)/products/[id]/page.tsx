@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
@@ -9,7 +8,6 @@ import ProductInformation from "@/components/store/ProductInformation";
 import RelatedProducts from "@/components/store/RelatedProducts";
 import ReviewForm from "@/components/store/ReviewForm";
 import ReviewList from "@/components/store/ReviewList";
-import { getDiscountPercentage } from "@/lib/pricing";
 import { getProductDetails } from "@/lib/product-details";
 
 interface ProductDetailsPageProps {
@@ -31,7 +29,6 @@ function ProductDetailsLoading() {
 }
 
 async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
-  await connection();
   const { id } = await params;
 
   if (!isValidObjectId(id)) {
@@ -82,43 +79,19 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
     notFound();
   }
 
-  const discountPercentage = getDiscountPercentage(
-    product.price,
-    product.discountPrice,
-  );
-
   return (
     <>
       <main className="py-8 sm:py-12">
         <Container>
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium text-ink/55"
+          <Link
+            href="/products"
+            className="mb-6 inline-flex min-h-10 items-center text-sm font-semibold text-brand transition hover:underline"
           >
-            <Link href="/" className="hover:text-brand">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/products" className="hover:text-brand">
-              Products
-            </Link>
-            <span>/</span>
-            <Link
-              href={`/products?category=${encodeURIComponent(product.category)}`}
-              className="hover:text-brand"
-            >
-              {product.category}
-            </Link>
-            <span>/</span>
-            <span className="truncate font-semibold text-ink">{product.name}</span>
-          </nav>
+            ← Back to Products
+          </Link>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <ProductGallery
-              images={product.images}
-              productName={product.name}
-              discountPercentage={discountPercentage}
-            />
+            <ProductGallery images={product.images} productName={product.name} />
             <ProductInformation
               id={product.id}
               image={product.images[0] ?? ""}
@@ -126,7 +99,6 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
               brand={product.brand}
               description={product.description}
               price={product.price}
-              discountPrice={product.discountPrice}
               stock={product.stock}
               category={product.category}
               subCategory={product.subCategory}

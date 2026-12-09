@@ -1,33 +1,23 @@
 import Link from "next/link";
-import { Star } from "lucide-react";
 import {
   buildProductListingHref,
   type ProductListingFilters,
-} from "@/lib/product-listing-shared";
+} from "@/lib/product-listing";
 import Card from "@/components/ui/Card";
 
 interface ProductFiltersProps {
   categories: string[];
-  brands: string[];
   filters: ProductListingFilters;
   error?: string;
 }
 
-const ratingOptions = [
-  { value: "", label: "All ratings" },
-  { value: "4", label: "4★ & above" },
-  { value: "3", label: "3★ & above" },
-  { value: "2", label: "2★ & above" },
-];
-
 export default function ProductFilters({
   categories,
-  brands,
   filters,
   error,
 }: ProductFiltersProps) {
   return (
-    <Card className="p-5 sm:p-6 lg:sticky lg:top-24">
+    <Card className="p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-brand">Filter products</h2>
         <Link
@@ -39,10 +29,6 @@ export default function ProductFilters({
       </div>
 
       <form action="/products" method="get" className="space-y-5">
-        {filters.view !== "grid" ? (
-          <input type="hidden" name="view" value={filters.view} />
-        ) : null}
-
         <div>
           <label
             htmlFor="product-search"
@@ -77,12 +63,12 @@ export default function ProductFilters({
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">Category</legend>
-          <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+          <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
             {categories.length > 0 ? (
               categories.map((category) => (
                 <label
                   key={category}
-                  className="flex cursor-pointer items-center gap-2.5 text-sm text-ink/75 hover:text-ink"
+                  className="flex cursor-pointer items-center gap-2.5 text-sm text-ink/70"
                 >
                   <input
                     type="checkbox"
@@ -99,29 +85,6 @@ export default function ProductFilters({
             )}
           </div>
         </fieldset>
-
-        {brands.length > 0 ? (
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">Brand</legend>
-            <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
-              {brands.map((brand) => (
-                <label
-                  key={brand}
-                  className="flex cursor-pointer items-center gap-2.5 text-sm text-ink/75 hover:text-ink"
-                >
-                  <input
-                    type="checkbox"
-                    name="brand"
-                    value={brand}
-                    defaultChecked={filters.brands.includes(brand)}
-                    className="size-4 rounded border-ink/20 accent-brand"
-                  />
-                  <span>{brand}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink">
@@ -159,52 +122,6 @@ export default function ProductFilters({
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-ink">
-            Customer Rating
-          </legend>
-          <div className="space-y-2">
-            {ratingOptions.map((option) => (
-              <label
-                key={option.label}
-                className="flex cursor-pointer items-center gap-2.5 text-sm text-ink/75 hover:text-ink"
-              >
-                <input
-                  type="radio"
-                  name="minRating"
-                  value={option.value}
-                  defaultChecked={
-                    option.value === ""
-                      ? filters.minRating === undefined
-                      : filters.minRating === Number(option.value)
-                  }
-                  className="size-4 border-ink/20 accent-brand"
-                />
-                <span className="inline-flex items-center gap-1">
-                  {option.value ? (
-                    <Star
-                      size={13}
-                      className="fill-amber-400 text-amber-400"
-                    />
-                  ) : null}
-                  {option.label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-ink/10 bg-paper/50 px-3 py-2.5 text-sm font-medium text-ink">
-          <input
-            type="checkbox"
-            name="onSale"
-            value="true"
-            defaultChecked={filters.onSale}
-            className="size-4 rounded border-ink/20 accent-brand"
-          />
-          <span>Special Offers Only</span>
-        </label>
-
         <div>
           <label
             htmlFor="product-sort"
@@ -219,11 +136,10 @@ export default function ProductFilters({
             className="w-full rounded-xl border border-ink/10 bg-white px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
           >
             <option value="featured">Featured</option>
-            <option value="newest">Newest Arrivals</option>
-            <option value="rating">Highest Rated</option>
             <option value="price-asc">Price: Low to High</option>
             <option value="price-desc">Price: High to Low</option>
-            <option value="discount">Special Offers</option>
+            <option value="newest">Newest Arrivals</option>
+            <option value="rating">Highest Rated</option>
           </select>
         </div>
 

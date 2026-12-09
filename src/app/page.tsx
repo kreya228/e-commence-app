@@ -3,7 +3,6 @@ import CategorySection from "@/components/store/CategorySection";
 import FeaturedProducts from "@/components/store/FeaturedProducts";
 import HeroSection from "@/components/store/HeroSection";
 import NewArrivals from "@/components/store/NewArrivals";
-import ProductShowcaseSection from "@/components/store/ProductShowcaseSection";
 import PromoBanner from "@/components/store/PromoBanner";
 import Container from "@/components/ui/Container";
 import { getHomeStorefrontData } from "@/lib/storefront-data";
@@ -40,46 +39,10 @@ export default async function HomePage() {
         products={storefront.featuredProducts}
         status={storefront.status}
       />
-      <ProductShowcaseSection
-        id="best-sellers"
-        eyebrow="Customer favorites"
-        title="Best Sellers"
-        description="Most purchased products based on real customer orders."
-        viewAllHref="/products?sort=rating"
-        badge="Best Seller"
-        products={storefront.bestSellers}
-        status={storefront.status}
-        hideWhenEmpty
-        backgroundClassName="bg-paper"
-      />
-      <ProductShowcaseSection
-        id="special-offers"
-        eyebrow="Limited-time savings"
-        title="Special Offers"
-        description="Current markdowns and discounted picks across the store."
-        viewAllHref="/products?onSale=true&sort=discount"
-        badge="Offer"
-        products={storefront.specialOffers}
-        status={storefront.status}
-        hideWhenEmpty
-        backgroundClassName="bg-white"
-      />
       <PromoBanner />
       <NewArrivals
         products={storefront.newArrivals}
         status={storefront.status}
-      />
-      <ProductShowcaseSection
-        id="trending"
-        eyebrow="Community rated"
-        title="Trending Products"
-        description="Highly rated products with active customer reviews."
-        viewAllHref="/products?sort=rating"
-        badge="Trending"
-        products={storefront.trendingProducts}
-        status={storefront.status}
-        hideWhenEmpty
-        backgroundClassName="bg-white"
       />
 
       <section id="about" className="scroll-mt-40 py-14 sm:py-20">

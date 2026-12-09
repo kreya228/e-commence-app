@@ -31,7 +31,7 @@ export default async function AdminProductsPage({
   if (params.status === "ACTIVE") query.isActive = true;
   if (params.status === "INACTIVE") query.isActive = false;
 
-  const sort: Record<string, 1 | -1> =
+  const sort =
     params.sort === "price-asc"
       ? { price: 1 }
       : params.sort === "price-desc"

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@source not "../../.mongodb-data";
 
 :root {
   --background: #f7f7f2;

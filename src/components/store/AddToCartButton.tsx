@@ -5,7 +5,6 @@ import { ShoppingBag } from "lucide-react";
 import { validateCartAvailability } from "@/lib/cart-availability";
 import type { CartProduct } from "@/lib/stores/cart-store";
 import { useCartStore } from "@/lib/stores/cart-store";
-import { useToastStore } from "@/lib/stores/toast-store";
 
 interface AddToCartButtonProps {
   product: CartProduct;
@@ -40,23 +39,11 @@ export default function AddToCartButton({
 
       if (result.status !== "available") {
         setMessage(result.error);
-        useToastStore.getState().push({
-          title: "Could not add to cart",
-          description: result.error,
-          tone: "error",
-        });
         return;
       }
 
       useCartStore.getState().replaceItem(result.item);
       setMessage(`${product.name} added to your cart.`);
-      useToastStore.getState().push({
-        title: "Added to Cart",
-        description: `${product.name} (${result.item.quantity} in cart)`,
-        tone: "success",
-        href: "/cart",
-        hrefLabel: "View Cart",
-      });
       onAdded?.();
     } catch (error) {
       setMessage(

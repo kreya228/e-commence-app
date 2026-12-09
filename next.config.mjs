@@ -7,11 +7,8 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**",
-      },
-      {
-        protocol: "http",
-        hostname: "**",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
       },
     ],
   },

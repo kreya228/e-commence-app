@@ -13,7 +13,6 @@ export type RecentOrderRow = {
 
 function statusClass(status: string) {
   if (status === "DELIVERED") return "bg-emerald-50 text-emerald-700";
-  if (status === "CONFIRMED") return "bg-teal-50 text-teal-700";
   if (status === "CANCELLED" || status === "REFUNDED") return "bg-rose-50 text-rose-700";
   if (status === "SHIPPED") return "bg-blue-50 text-blue-700";
   if (status === "PROCESSING") return "bg-amber-50 text-amber-700";

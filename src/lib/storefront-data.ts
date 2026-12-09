@@ -4,7 +4,6 @@ import {
   connectToDatabase,
   MongoConfigurationError,
 } from "@/lib/mongodb";
-import Order from "@/models/Order";
 import Product, { type IProduct } from "@/models/Product";
 
 export interface StorefrontProduct {
@@ -34,10 +33,7 @@ export interface HomeStorefrontData {
   status: StorefrontStatus;
   categories: StorefrontCategory[];
   featuredProducts: StorefrontProduct[];
-  bestSellers: StorefrontProduct[];
   newArrivals: StorefrontProduct[];
-  trendingProducts: StorefrontProduct[];
-  specialOffers: StorefrontProduct[];
 }
 
 export interface ProductListData {
@@ -57,8 +53,7 @@ interface CategoryAggregate {
 }
 
 const productFields =
-  "_id name description price discountPrice stock category brand images rating numReviews createdAt";
-
+  "_id name description price stock category brand images rating numReviews createdAt";
 function serializeProduct(
   product: LeanProduct,
   isNew = false,
@@ -79,18 +74,8 @@ function serializeProduct(
   };
 }
 
-function unavailableData(
-  status: Exclude<StorefrontStatus, "ready">,
-): HomeStorefrontData {
-  return {
-    status,
-    categories: [],
-    featuredProducts: [],
-    bestSellers: [],
-    newArrivals: [],
-    trendingProducts: [],
-    specialOffers: [],
-  };
+function unavailableData(status: Exclude<StorefrontStatus, "ready">) {
+  return { status, categories: [], featuredProducts: [], newArrivals: [] };
 }
 
 export async function getHomeStorefrontData(): Promise<HomeStorefrontData> {
@@ -100,14 +85,7 @@ export async function getHomeStorefrontData(): Promise<HomeStorefrontData> {
   try {
     await connectToDatabase();
 
-    const [
-      featured,
-      arrivals,
-      categories,
-      specialOffers,
-      trending,
-      bestSellerAgg,
-    ] = await Promise.all([
+    const [featured, arrivals, categories] = await Promise.all([
       Product.find({ isActive: true })
         .select(productFields)
         .sort({ featured: -1, rating: -1, numReviews: -1, createdAt: -1 })
@@ -136,57 +114,7 @@ export async function getHomeStorefrontData(): Promise<HomeStorefrontData> {
         { $sort: { _id: 1 } },
         { $limit: 12 },
       ]),
-      Product.find({
-        isActive: true,
-        discountPrice: { $exists: true, $ne: null },
-        $expr: { $lt: ["$discountPrice", "$price"] },
-      })
-        .select(productFields)
-        .sort({ createdAt: -1 })
-        .limit(8)
-        .lean<LeanProduct[]>(),
-      Product.find({
-        isActive: true,
-        numReviews: { $gt: 0 },
-        rating: { $gte: 3.5 },
-      })
-        .select(productFields)
-        .sort({ numReviews: -1, rating: -1, createdAt: -1 })
-        .limit(8)
-        .lean<LeanProduct[]>(),
-      Order.aggregate<{ _id: Types.ObjectId; unitsSold: number }>([
-        { $match: { status: { $nin: ["CANCELLED", "REFUNDED"] } } },
-        { $unwind: "$items" },
-        {
-          $group: {
-            _id: "$items.product",
-            unitsSold: { $sum: "$items.quantity" },
-          },
-        },
-        { $sort: { unitsSold: -1 } },
-        { $limit: 12 },
-      ]),
     ]);
-
-    let bestSellers: StorefrontProduct[] = [];
-    if (bestSellerAgg.length > 0) {
-      const orderedIds = bestSellerAgg.map((row) => row._id);
-      const bestSellerDocs = await Product.find({
-        _id: { $in: orderedIds },
-        isActive: true,
-      })
-        .select(productFields)
-        .lean<LeanProduct[]>();
-
-      const byId = new Map(
-        bestSellerDocs.map((doc) => [doc._id.toString(), doc]),
-      );
-      bestSellers = orderedIds
-        .map((id) => byId.get(id.toString()))
-        .filter((doc): doc is LeanProduct => Boolean(doc))
-        .slice(0, 8)
-        .map((doc) => serializeProduct(doc));
-    }
 
     return {
       status: "ready",
@@ -196,10 +124,7 @@ export async function getHomeStorefrontData(): Promise<HomeStorefrontData> {
         image: category.image ?? null,
       })),
       featuredProducts: featured.map((product) => serializeProduct(product)),
-      bestSellers,
       newArrivals: arrivals.map((product) => serializeProduct(product, true)),
-      trendingProducts: trending.map((product) => serializeProduct(product)),
-      specialOffers: specialOffers.map((product) => serializeProduct(product)),
     };
   } catch (error) {
     if (error instanceof MongoConfigurationError) {

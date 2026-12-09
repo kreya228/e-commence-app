@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import ToastViewport from "@/components/ui/ToastViewport";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 
@@ -11,5 +10,5 @@ export default function StorePersistence() {
     void useWishlistStore.persist.rehydrate();
   }, []);
 
-  return <ToastViewport />;
+  return null;
 }

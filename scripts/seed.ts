@@ -119,21 +119,14 @@ export function validateProduct(value: unknown, index: number): IProduct {
     throw new Error(`Record ${index}: "numReviews" must be an integer.`);
   }
 
-  const discountPrice =
-    value.discountPrice !== undefined && value.discountPrice !== null
-      ? numberValue(value, "discountPrice", index, 0, 0)
-      : undefined;
-
   return {
     name: requiredString(value, "name", index),
     description: requiredString(value, "description", index),
     price: numberValue(value, "price", index, Number.NaN, 0),
-    discountPrice,
     stock: numberValue(value, "stock", index, 0, 0),
     category: requiredString(value, "category", index),
     subCategory: optionalString(value, "subCategory", index),
     brand: optionalString(value, "brand", index),
-    featured: value.featured === true,
     images: validateImages(value.images, index),
     variants: validateVariants(value.variants, index),
     rating: numberValue(value, "rating", index, 0, 0, 5),

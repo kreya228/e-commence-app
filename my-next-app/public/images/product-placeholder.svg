@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900">
-  <rect width="800" height="900" fill="#f0eee7"/>
-  <rect x="240" y="270" width="320" height="320" rx="80" fill="#d8f078"/>
-  <path d="M325 390h150v110H325z" fill="#193b32"/>
-  <path d="M355 390v-32a45 45 0 0 1 90 0v32" fill="none" stroke="#193b32" stroke-width="20"/>
-  <text x="400" y="660" text-anchor="middle" fill="#193b32" font-family="Arial,sans-serif" font-size="28" font-weight="600">DashFlow</text>
-</svg>
